@@ -1,0 +1,32 @@
+#!/bin/sh
+
+echo "Patch Web File"
+
+# 1. Download files with a check to ensure it worked
+echo "Downloading patched files from the server..."
+curl -fsLo "/tmp/network_info.html" "https://raw.githubusercontent.com/oresanju/update/main/MC888D/maxis/network_info.html"
+curl -fsLo "/tmp/others.html" "https://raw.githubusercontent.com/oresanju/update/main/MC888D/maxis/others.html"
+
+# Check if the files actually exist in /tmp before proceeding
+if [ ! -f "/tmp/network_info.html" ] || [ ! -f "/tmp/others.html" ]; then
+    echo "❌ Error: Download failed! Aborting."
+    exit 1
+fi
+
+# 2. Prepare the filesystem
+echo "Patching Web..."
+
+cat /proc/driver/sensor_id 
+mount -o remount,rw /usr/zte_web
+
+# 3. Apply the patch
+cp -f "/tmp/network_info.html" "/usr/zte_web/web/tmpl/adm/network_info.html"
+cp -f "/tmp/others.html" "/usr/zte_web/web/tmpl/adm/others.html"
+
+# 4. Cleanup and reset permissions
+rm -f /tmp/network_info.html /tmp/others.html
+
+# Remount back to Read-Only for safety
+mount -o remount,ro /usr/zte_web
+
+echo "=== DONE! >> WebUI Successfully Patched << ==="
